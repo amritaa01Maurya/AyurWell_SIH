@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { registerUser, loginUser, getProfile } = require('../controllers/userController');
+const { registerUser, loginUser, getProfile, updateProfile } = require('../controllers/userController');
 const { protect } = require('../middleware/auth');
 
 // @route   /api/users
@@ -13,6 +13,8 @@ router.post('/login', loginUser);
 // The 'protect' middleware will run first to verify the user's token
 router.get('/profile', protect, getProfile);
 
+// Private route to update a user's own profile
+router.put('/profile', protect, updateProfile);
 
 module.exports = router;
 

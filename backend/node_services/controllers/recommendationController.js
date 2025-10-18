@@ -1,4 +1,5 @@
-const FoodRecommendation = require("../models/FoodRecommendations");
+const FoodRecommendation = require("../models/FoodRecommendation");
+
 // An ordered list of all possible time slots for consistent daily/weekly plans
 const timeSlots = [
     "Early Morning (2am-6am)",
@@ -26,9 +27,9 @@ function getCurrentSeason() {
 // Get recommendations for the entire day, organized by time slot
 exports.getDailyRecommendations = async (req, res) => {
     try {
-        const { dosha } = req.query;
+        const dosha  = req.user.dosha;
         if (!dosha) {
-            return res.status(400).json({ success: false, message: "Dosha must be provided in the query." });
+            return res.status(400).json({ success: false, message: "User has not completed the dosha quiz." });
         }
 
         const season = getCurrentSeason();
@@ -51,9 +52,9 @@ exports.getDailyRecommendations = async (req, res) => {
 // Get a randomized plan for a full 7-day week
 exports.getWeeklyRecommendations = async (req, res) => {
     try {
-        const { dosha } = req.query;
+        const dosha  = req.user.dosha;
         if (!dosha) {
-            return res.status(400).json({ success: false, message: "Dosha must be provided in the query." });
+            return res.status(400).json({ success: false, message: "User has not completed the dosha quiz." });
         }
 
         const season = getCurrentSeason();

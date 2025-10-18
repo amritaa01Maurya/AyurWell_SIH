@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { Loader2, AlertCircle, User, FileText, ArrowLeft, ShieldCheck, Mail, Phone, Home, Leaf, Heart, CheckCircle } from 'lucide-react';
+import { Loader2, AlertCircle, User, FileText, ArrowLeft, ShieldCheck, Mail, Phone, Home, Leaf, Heart, CheckCircle, AlertTriangle } from 'lucide-react';
 
 // --- Top Navigation Bar for Doctor ---
 const DoctorNavbar = ({ doctorName }) => (
@@ -153,6 +153,27 @@ const PatientDetail = () => {
                                     </div>
                                 </div>
                             </div>
+                            {/* Allergies Card */}
+                            <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                            <h2 className="text-xl font-bold text-gray-800 mb-4 border-b pb-3 flex items-center gap-2">
+                                <AlertTriangle className="text-amber-500" /> Medical Information
+                            </h2>
+                            <div>
+                                <p className="text-gray-500 text-sm">Known Allergies</p>
+                                {patient.allergies && patient.allergies.length > 0 ? (
+                                    <div className="flex flex-wrap gap-2 mt-2">
+                                        {patient.allergies.map((allergy, index) => (
+                                            <span key={index} className="bg-amber-100 text-amber-800 text-sm font-medium px-3 py-1 rounded-full">
+                                                {allergy}
+                                            </span>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="font-medium text-gray-500 italic">No allergies reported.</p>
+                                )}
+                            </div>
+                        </div>
+
                             <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
                                 <h2 className="text-xl font-bold text-gray-800 mb-4 border-b pb-3">Quiz Summary</h2>
                                  <div className="bg-blue-50 border-2 border-blue-200 p-4 rounded-lg text-center">

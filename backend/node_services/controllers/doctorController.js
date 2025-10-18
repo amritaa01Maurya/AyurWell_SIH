@@ -1,5 +1,5 @@
-const FoodRecommendation = require('../models/foodRecommendations');
-const RecommendationReview = require('../models/recommendationReview');
+const FoodRecommendation = require('../models/FoodRecommendation');
+const RecommendationReview = require('../models/RecommendationReview');
 const User = require('../models/Users');
 const { getSeason } = require('../utils/dateHelper');
 
@@ -9,7 +9,13 @@ const { getSeason } = require('../utils/dateHelper');
  * @access  Private/Doctor
  */
 // Define standard meal time slots
-const timeSlots = ["Breakfast", "Lunch", "Dinner", "Snacks"];
+const timeSlots = ["Early Morning (2am-6am)",
+    "Morning (6am-10am)",
+    "Noon (10am-2pm)",
+    "Afternoon (2pm-6pm)",
+    "Evening (6pm-10pm)",
+    "Midnight (10pm-2am)"
+];
 
 const getAssignedReviews = async (req, res) => {
     try {

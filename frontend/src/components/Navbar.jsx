@@ -32,9 +32,14 @@ const Navbar = () => {
             <NavLink to="/" className={isMobile ? "mobile-nav-link" : "desktop-nav-link"}>Home</NavLink>
             <NavLink to="/doshas" className={isMobile ? "mobile-nav-link" : "desktop-nav-link"}>Doshas</NavLink>
             <NavLink to="/herb-recommender" className={isMobile ? "mobile-nav-link" : "desktop-nav-link"}>Herbs</NavLink> {/* Add the new link */}
-            <NavLink to="/quiz" className={isMobile ? "mobile-nav-link" : "desktop-nav-link"}>Quiz</NavLink>
+            
+            {/* Only show Quiz and Recommendations to users, not doctors */}
+            
             {user?.role === 'user' && (
-                <NavLink to="/recommendations" className={isMobile ? "mobile-nav-link" : "desktop-nav-link"}>Recommendations</NavLink>
+                <>
+                    <NavLink to="/quiz" className={isMobile ? "mobile-nav-link" : "desktop-nav-link"}>Quiz</NavLink>
+                    <NavLink to="/recommendations" className={isMobile ? "mobile-nav-link" : "desktop-nav-link"}>Recommendations</NavLink>
+                </>
             )}
         </>
     );

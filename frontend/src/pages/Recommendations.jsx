@@ -2,17 +2,17 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../components/Navbar';
-import { Loader2, AlertCircle, Calendar, Sun, Utensils, Info } from 'lucide-react';
+import { Loader2, AlertCircle, Calendar, Sun, X, Utensils, Info } from 'lucide-react';
 
 const Recommendations = () => {
-    const [view, setView] = useState('daily'); // 'daily' or 'weekly'
+    const [view, setView] = useState('daily');
     const [recommendations, setRecommendations] = useState(null);
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [selectedFood, setSelectedFood] = useState(null);
     const navigate = useNavigate();
 
-    // This function fetches both user and recommendation data
     const fetchData = useCallback(async () => {
         setLoading(true);
         setError('');
@@ -24,7 +24,6 @@ const Recommendations = () => {
         }
 
         try {
-            // First, get the user's profile to find out their dosha
             const profileRes = await axios.get("http://localhost:5000/api/users/profile", {
                 headers: { Authorization: `Bearer ${token}` },
             });
@@ -33,13 +32,13 @@ const Recommendations = () => {
             setUser(currentUser);
 
             if (!currentUser || !currentUser.dosha) {
-                // If the user has no dosha, we don't need to fetch recommendations
                 setLoading(false);
                 return;
             }
 
-            // If they have a dosha, fetch the recommendations for the current view
-            const endpoint = `http://localhost:5000/api/recommendations/${view}?dosha=${currentUser.dosha}`;
+            // The backend now gets the dosha from the token automatically.
+            const endpoint = `http://localhost:5000/api/recommendations/${view}`;
+            // const endpoint = `http://localhost:5000/api/recommendations/${view}?dosha=${currentUser.dosha}`;
             const recRes = await axios.get(endpoint, {
                  headers: { Authorization: `Bearer ${token}` },
             });
@@ -61,31 +60,58 @@ const Recommendations = () => {
         fetchData();
     }, [fetchData]);
     
-    const renderDaily = () => {
-        if (!recommendations?.dailyRecommendations) return null;
+    const renderTable = (data) => {
+        if (!data || data.length === 0) {
+            return (
+                <p className="text-center text-gray-500 italic">No recommendations found for this period.</p>
+            );
+        }
         return (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {recommendations.dailyRecommendations.map((slot, index) => (
-                    <div key={index} className="bg-white rounded-xl shadow-md border border-gray-200 p-6 hover:shadow-lg transition-shadow">
-                        <h3 className="text-xl font-bold text-emerald-800 mb-4">{slot.time}</h3>
-                        <ul className="space-y-3">
-                            {slot.items.length > 0 ? (
-                                slot.items.map((item, j) => (
-                                    <li key={j} className="flex items-start gap-3 text-gray-700">
-                                        <Utensils className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-1" />
-                                        <span>
-                                            <span className="font-semibold">{item.food}</span> - <span className="text-sm text-gray-500">{item.benefit}</span>
-                                        </span>
-                                    </li>
-                                ))
-                            ) : (
-                                <li className="text-gray-500 italic">No specific recommendations for this time.</li>
-                            )}
-                        </ul>
-                    </div>
-                ))}
+            <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-50">
+                        <tr>
+                            <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                Time
+                            </th>
+                            <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                                Food Recommendation
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200">
+                        {data.map((slot, index) => (
+                            <tr key={index}>
+                                <td className="px-6 py-4 whitespace-nowrap align-top">
+                                    <div className="text-sm font-medium text-gray-900">{slot.time}</div>
+                                </td>
+                                <td className="px-6 py-4">
+                                    <ul className="space-y-2">
+                                        {slot.items.length > 0 ? (
+                                            slot.items.map((item, i) => (
+                                                <li key={i} onClick={() => setSelectedFood(item)} className="cursor-pointer text-sm text-gray-700 hover:text-emerald-700 transition-colors duration-200">
+                                                    <span className="font-semibold hover:underline flex items-center gap-2">
+                                                      <Utensils className="w-4 h-4 flex-shrink-0" />
+                                                      {item.food}
+                                                    </span>
+                                                </li>
+                                            ))
+                                        ) : (
+                                            <li className="text-sm text-gray-500 italic">No specific recommendations.</li>
+                                        )}
+                                    </ul>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
             </div>
         );
+    };
+
+    const renderDaily = () => {
+        if (!recommendations?.dailyRecommendations) return null;
+        return renderTable(recommendations.dailyRecommendations);
     };
 
     const renderWeekly = () => {
@@ -93,24 +119,75 @@ const Recommendations = () => {
         return (
             <div className="space-y-8">
                 {recommendations.weeklyRecommendations.map((day, index) => (
-                    <div key={index} className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
-                        <h3 className="text-2xl font-bold text-emerald-800 mb-6">{day.day}</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                             {day.daily.map((slot, i) => (
-                                 <div key={i} className="bg-gray-50 p-4 rounded-lg">
-                                    <h4 className="font-semibold text-gray-700 mb-2">{slot.time}</h4>
-                                    {slot.items.length > 0 ? (
-                                        slot.items.map((item, j) => (
-                                             <p key={j} className="text-sm text-gray-600">{item.food}</p>
-                                        ))
-                                    ) : (
-                                        <p className="text-sm text-gray-500 italic">No specific recommendation.</p>
-                                    )}
-                                 </div>
-                             ))}
-                        </div>
+                    <div key={index}>
+                        <h3 className="text-2xl font-bold text-gray-800 mb-4">{day.day}</h3>
+                        {renderTable(day.daily)}
                     </div>
                 ))}
+            </div>
+        );
+    };
+
+    const renderFoodCard = () => {
+        if (!selectedFood) return null;
+
+        const { food, nutrients, benefit, type, tastes, calories } = selectedFood;
+
+        if (!food || !nutrients || !benefit || !type || !tastes || !calories) {
+            console.error("Missing data for selected food item:", selectedFood);
+            return (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-lg relative text-center">
+                        <button onClick={() => setSelectedFood(null)} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors">
+                            <X size={24} />
+                        </button>
+                        <AlertCircle className="mx-auto h-12 w-12 text-red-500 mb-4" />
+                        <h3 className="text-xl font-bold text-gray-800">Data Missing</h3>
+                        <p className="text-gray-600 mt-2">Could not display details for this food item. Please try another one or check the data source.</p>
+                    </div>
+                </div>
+            );
+        }
+
+        return (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                <div className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-lg relative">
+                    <button onClick={() => setSelectedFood(null)} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors">
+                        <X size={24} />
+                    </button>
+                    <div className="text-center mb-6">
+                        <h3 className="text-3xl font-extrabold text-emerald-800 mb-1">{food}</h3>
+                        <p className="text-lg text-gray-700 italic">"{benefit}"</p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-6">
+                        <div className="bg-emerald-50 p-3 rounded-md border border-emerald-100 flex items-center justify-center">
+                            <span className="font-semibold text-emerald-700">Type:</span>&nbsp;{type}
+                        </div>
+                        <div className="bg-emerald-50 p-3 rounded-md border border-emerald-100 flex items-center justify-center">
+                            <span className="font-semibold text-emerald-700">Calories:</span>&nbsp;{calories}
+                        </div>
+                    </div>
+                    
+                    <div className="bg-gray-100 rounded-lg p-4 mb-6">
+                        <h4 className="font-bold text-gray-800 mb-2">Nutritional Information:</h4>
+                        <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-gray-700">
+                            {Object.entries(nutrients).map(([key, value]) => (
+                                <li key={key} className="flex justify-between items-center">
+                                    <span className="capitalize font-medium">{key}:</span>
+                                    <span>{value}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <div className="bg-emerald-50 rounded-lg p-4 border border-emerald-100">
+                        <h4 className="font-bold text-emerald-800 mb-2 flex items-center gap-2">
+                           Ayurvedic Tastes:
+                        </h4>
+                        <p className="text-sm text-gray-700 italic">{tastes.join(', ')}</p>
+                    </div>
+                </div>
             </div>
         );
     };
@@ -124,12 +201,12 @@ const Recommendations = () => {
                     {user?.dosha ? (
                         <p className="text-lg text-gray-600">Personalized food recommendations for your <span className="font-bold text-emerald-600">{user.dosha}</span> dosha.</p>
                     ) : (
-                         <p className="text-lg text-gray-600">Discover your personalized food plan by taking the Dosha quiz.</p>
+                        <p className="text-lg text-gray-600">Discover your personalized food plan by taking the Dosha quiz.</p>
                     )}
                 </div>
 
                 {error && (
-                     <div className="flex items-center gap-3 bg-red-50 text-red-800 p-4 rounded-lg mb-6 max-w-4xl mx-auto">
+                    <div className="flex items-center gap-3 bg-red-50 text-red-800 p-4 rounded-lg mb-6 max-w-4xl mx-auto">
                         <AlertCircle />
                         <span>{error}</span>
                     </div>
@@ -172,9 +249,9 @@ const Recommendations = () => {
                     </div>
                 )}
             </div>
+            {renderFoodCard()}
         </div>
     );
 }
 
 export default Recommendations;
-
