@@ -7,4 +7,6 @@ const quizResultSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
-module.exports = mongoose.model("QuizResult", quizResultSchema);
+const QuizResult = mongoose.model("QuizResult", quizResultSchema);
+
+module.exports = QuizResult;

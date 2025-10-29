@@ -1,10 +1,10 @@
 
-
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { User, Mail, Phone, Home as HomeIcon, Leaf, Loader2, AlertCircle, Edit, CheckCircle, Info, X, ShieldCheck, FileText, Settings, BookOpen, LogOut, Notebook } from 'lucide-react';
-import Navbar from '../components/Navbar'; // Assuming you might want a simpler top nav for other pages. This component can be swapped with TopNavbar if desired.
+import { User, Mail, Phone, Home as HomeIcon, Leaf, Loader2, AlertCircle, Edit, CheckCircle, Info, X, ShieldCheck, FileText, Settings, BookOpen, LogOut, Notebook, MessageSquareText } from 'lucide-react';
+import Navbar from '../components/Navbar'; 
+
 
 // --- Sub-Components for the Dashboard Layout ---
 
@@ -33,7 +33,7 @@ const SidebarNav = ({ onSettingsClick }) => {
                 </Link>
                 <button onClick={onSettingsClick} className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-emerald-700/50 transition-colors text-left w-full">
                     <Settings size={20} />
-                    <span className="font-medium">Settings</span>
+                    <span className="font-medium">Edit</span>
                 </button>
             </nav>
             <div className="mt-auto">
@@ -156,7 +156,12 @@ const VerificationTracker = ({ status }) => {
                     </div>
                 ))}
             </div>
-            <p className="text-center text-sm text-gray-500 mt-8">Your wellness plan status will update after it's reviewed by a doctor.</p>
+            <p className="text-center text-sm text-gray-500 mt-8">
+                {status === 'approved' // Check if the plan is approved
+                    ? "Your wellness plan has been approved by the doctor. You can view any notes below." // Message for approved status
+                    : "Your wellness plan status will update after it's reviewed by a doctor." // Original message for other statuses
+                }
+                </p>
         </div>
     );
 }
@@ -182,7 +187,7 @@ const Profile = () => {
                 headers: { Authorization: `Bearer ${token}` },
             });
             setUser(response.data.user);
-            setReview(response.data.review);
+            setReview(response.data.review || null);
         } catch (err) {
             console.error(err);
             setError("Failed to fetch profile data. Please log in again.");
@@ -206,6 +211,7 @@ const Profile = () => {
                 headers: { Authorization: `Bearer ${token}` },
             });
             setUser(response.data.user);
+            setIsEditing(false);
         } catch (err) {
             console.error("Error updating profile:", err);
             throw new Error(err.response?.data?.message || "Could not update profile.");
@@ -245,7 +251,19 @@ const Profile = () => {
                                                 <section className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
                                                     <h2 className="text-lg font-bold text-emerald-900 border-b pb-3 mb-4 flex items-center gap-2"><ShieldCheck size={20}/> Wellness Plan Status</h2>
                                                     <VerificationTracker status={review?.status || 'pending'}/>
+                                                    {/*  Display Doctor's Notes */}
+                                                    {review && review.doctorNotes && (
+                                                        <div className="mt-6 pt-4 border-t border-gray-200">
+                                                            <h3 className="text-md font-semibold text-gray-800 mb-2 flex items-center gap-2">
+                                                                <MessageSquareText size={18} className="text-blue-600"/> Doctor's Notes:
+                                                            </h3>
+                                                            <p className="text-sm text-gray-700 bg-blue-50 border border-blue-100 rounded-md p-3 whitespace-pre-wrap">
+                                                                {review.doctorNotes}
+                                                            </p>
+                                                        </div>
+                                                    )}
                                                 </section>
+
                                                 <section className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
                                                     <h2 className="text-lg font-bold text-emerald-900 border-b pb-3 mb-4 flex items-center gap-2"><Leaf size={20}/> Your Primary Dosha</h2>
                                                     <div className="bg-amber-50 border-2 border-amber-200 p-5 rounded-lg text-center">
@@ -268,8 +286,13 @@ const Profile = () => {
                                             </section>
                                         )}
                                     </div>
+
                                     <section className="lg:col-span-1 bg-white p-6 rounded-xl shadow-md border border-gray-200">
-                                        <h2 className="text-lg font-bold text-emerald-900 border-b pb-3 mb-4 flex items-center gap-2"><FileText size={20}/> Your Information</h2>
+                                        <h2 className="text-lg font-bold text-emerald-900 border-b pb-3 mb-4 flex items-center gap-2">
+                                            <FileText size={20}/> Your Information
+                                        </h2>
+
+                                        {/* Info */}
                                         <div className="space-y-5">
                                             <div className="flex items-start gap-4">
                                                 <Mail className="w-5 h-5 text-emerald-700 mt-1 flex-shrink-0" />

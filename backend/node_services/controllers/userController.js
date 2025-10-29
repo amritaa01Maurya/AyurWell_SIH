@@ -1,6 +1,8 @@
 const User = require("../models/Users");
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const RecommendationReview = require("../models/RecommendationReview");
+
 
 // Helper function to generate a JWT
 const generateToken = (id, role) => {
@@ -95,7 +97,10 @@ const getProfile = async (req, res) => {
         const user = await User.findById(req.user.id).select('-password');
 
         if (user) {
-            res.json({ success: true, user });
+            //  Find the latest review associated with this user 
+            const review = await RecommendationReview.findOne({ patient: user._id }).sort({ createdAt: -1 });
+
+            res.json({ success: true, user, review: review || null });
         } else {
             res.status(404).json({ success: false, message: 'User not found' });
         }
