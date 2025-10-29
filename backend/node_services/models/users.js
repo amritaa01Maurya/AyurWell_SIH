@@ -7,6 +7,11 @@ const userSchema = new mongoose.Schema({
     password: { type: String, required: true },
     phone: { type: String },
     address: { type: String },
+    // --- NEW: Added allergies field ---
+    allergies: {
+        type: [String],
+        default: [],
+    },
     dosha: { type: String, enum: ["Vata", "Pitta", "Kapha"], default: null },
     // --- CRITICAL FIX: Added role for Doctor vs. User distinction ---
     role: {

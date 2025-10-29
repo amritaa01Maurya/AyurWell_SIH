@@ -2,7 +2,7 @@ const QuizResult = require("../models/QuizResult");
 const quizQuestions = require("../data/quizQuestions.json"); 
 const User = require("../models/Users");
 
-const RecommendationReview = require('../models/recommendationReview');
+const RecommendationReview = require('../models/RecommendationReview');
 
 /**
  * @desc    Get all quiz questions

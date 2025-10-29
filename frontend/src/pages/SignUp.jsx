@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
-import { UserPlus, User, Mail, Lock, AlertCircle, Loader2 } from "lucide-react";
+import { UserPlus, User, Mail, Lock, AlertCircle, Loader2, Phone, Home as HomeIcon} from "lucide-react";
 import backgroundImg from "../assets/backgroundImg.jpg";
 
 function SignUp() {
-    const [formData, setFormData] = useState({ name: "", email: "", password: "", role: "user" });
+    const [formData, setFormData] = useState({ name: "", email: "", password: "", phone: "",
+        address: "", role: "user" });
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
@@ -44,6 +45,7 @@ function SignUp() {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Name Input */}
                     <div className="relative">
                         <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                         <input
@@ -52,6 +54,8 @@ function SignUp() {
                             className="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 transition"
                         />
                     </div>
+
+                    {/* Email Input */}
                     <div className="relative">
                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                         <input
@@ -60,6 +64,8 @@ function SignUp() {
                             className="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 transition"
                         />
                     </div>
+
+                    {/* Password Input */}
                     <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
                         <input
@@ -68,7 +74,27 @@ function SignUp() {
                             className="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 transition"
                         />
                     </div>
-                    
+
+                    {/* Phone Input */}
+                    <div className="relative">
+                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                        <input
+                            type="tel" name="phone" placeholder="Phone Number (Optional)"
+                            value={formData.phone} onChange={handleChange}
+                            className="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 transition"
+                        />
+                    </div>
+
+                    {/* Address Input */}
+                    <div className="relative">
+                        <HomeIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+                        <input
+                            type="text" name="address" placeholder="Address (Optional)"
+                            value={formData.address} onChange={handleChange}
+                            className="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 transition"
+                        />
+                    </div>
+
                     {/* Role Selection */}
                     <div className="text-sm">
                         <label className="font-medium text-gray-700">I am a:</label>

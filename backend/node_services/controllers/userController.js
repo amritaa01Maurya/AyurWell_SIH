@@ -1,6 +1,8 @@
 const User = require("../models/Users");
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const RecommendationReview = require("../models/RecommendationReview");
+
 
 // Helper function to generate a JWT
 const generateToken = (id, role) => {
@@ -95,7 +97,10 @@ const getProfile = async (req, res) => {
         const user = await User.findById(req.user.id).select('-password');
 
         if (user) {
-            res.json({ success: true, user });
+            //  Find the latest review associated with this user 
+            const review = await RecommendationReview.findOne({ patient: user._id }).sort({ createdAt: -1 });
+
+            res.json({ success: true, user, review: review || null });
         } else {
             res.status(404).json({ success: false, message: 'User not found' });
         }
@@ -105,5 +110,51 @@ const getProfile = async (req, res) => {
     }
 };
 
+/**
+ * @desc    Update user profile
+ * @route   PUT /api/users/profile
+ * @access  Private
+ */
+const updateProfile = async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id);
 
-module.exports = { registerUser, loginUser, getProfile };
+        if (user) {
+            user.name = req.body.name || user.name;
+            user.phone = req.body.phone || user.phone;
+            user.address = req.body.address || user.address;
+            
+            // Handle allergies update
+            if (req.body.allergies !== undefined) {
+                // Assuming allergies are sent as a comma-separated string from the form
+                user.allergies = Array.isArray(req.body.allergies) 
+                    ? req.body.allergies 
+                    : req.body.allergies.split(',').map(item => item.trim()).filter(Boolean);
+            }
+
+            const updatedUser = await user.save();
+
+            res.json({
+                success: true,
+                user: {
+                    _id: updatedUser._id,
+                    name: updatedUser.name,
+                    email: updatedUser.email,
+                    phone: updatedUser.phone,
+                    address: updatedUser.address,
+                    allergies: updatedUser.allergies,
+                    dosha: updatedUser.dosha,
+                    role: updatedUser.role,
+                }
+            });
+        } else {
+            res.status(404).json({ success: false, message: 'User not found' });
+        }
+    } catch (error) {
+        console.error('Update Profile Error:', error);
+        res.status(500).json({ success: false, message: 'Server error updating profile' });
+    }
+};
+
+
+module.exports = { registerUser, loginUser, getProfile, updateProfile };

@@ -19,5 +19,7 @@ const foodRecommendationSchema = new mongoose.Schema({
     tastes: [{ type: String }]
 });
 
-module.exports = mongoose.models.FoodRecommendation || mongoose.model("FoodRecommendation", foodRecommendationSchema);
+const FoodRecommendation = mongoose.models.FoodRecommendation || mongoose.model("FoodRecommendation", foodRecommendationSchema);
+
+module.exports = FoodRecommendation;
 
